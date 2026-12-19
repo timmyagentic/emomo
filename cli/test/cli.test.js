@@ -36,7 +36,7 @@ test('protojson omitted repeated/default fields represent an empty search', asyn
 });
 
 test('camelCase protojson compatibility and numeric image enums are preserved', async t => {
-  const api = await serve((_request, response) => json(response, { results: [{ meme: { id: 'meme-2', url: 'https://r2.emomo.net/2.jpg', imageInfo: { width: 2, height: 3, format: 1 } }, textPresence: 3 }], expandedQuery: '惊讶' }), t);
+  const api = await serve((_request, response) => json(response, { results: [{ meme: { id: 'meme-2', url: 'https://images.timmyagentic.si/2.jpg', imageInfo: { width: 2, height: 3, format: 1 } }, textPresence: 3 }], expandedQuery: '惊讶' }), t);
   const { data } = await run(['search', '震惊', '--api-url', `${api.origin}/api/v1`], { env: {} });
   assert.equal(data.results[0].textPresence, 'without_text');
   assert.equal(data.results[0].image.format, 'jpeg');
@@ -171,13 +171,20 @@ test('untrusted remote image hosts and redirected image hosts are rejected befor
   assert.equal(api.requests.length, 3);
 });
 
+test('the retired Emomo R2 host is rejected before downloading any bytes', async () => {
+  const client = new EmomoClient();
+  client.get = async () => ({ meme: { url: 'https://r2.emomo.net/1.png' } });
+  client.fetch = async () => assert.fail('retired host must not be contacted');
+  await assert.rejects(client.download('meme-1', tmpdir()), { code: 'IMAGE_HOST_NOT_ALLOWED' });
+});
+
 test('API tokens are sent only to the API, never the image host', async t => {
   const original = globalThis.fetch;
   t.after(() => { globalThis.fetch = original; });
   const calls = [];
   globalThis.fetch = async (url, options) => {
     calls.push({ url: String(url), headers: options.headers });
-    if (String(url).includes('/memes/')) return new Response(JSON.stringify({ meme: { id: 'meme-1', url: 'https://r2.emomo.net/1.png' } }), { headers: { 'Content-Type': 'application/json' } });
+    if (String(url).includes('/memes/')) return new Response(JSON.stringify({ meme: { id: 'meme-1', url: 'https://fixture.r2.dev/1.png' } }), { headers: { 'Content-Type': 'application/json' } });
     return new Response(PNG, { headers: { 'Content-Type': 'image/png' } });
   };
   const directory = await mkdtemp(join(tmpdir(), 'emomo-token-boundary-'));

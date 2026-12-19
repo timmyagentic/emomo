@@ -143,7 +143,7 @@ export function identifyImage(bytes, { allowGif = false } = {}) {
 }
 
 export class EmomoClient {
-  constructor({ baseUrl = DEFAULT_API_URL, token, timeoutMs = 30000, imageHosts = ['images.timmyagentic.si', 'r2.emomo.net', '*.r2.dev', '*.r2.cloudflarestorage.com'] } = {}) {
+  constructor({ baseUrl = DEFAULT_API_URL, token, timeoutMs = 30000, imageHosts = ['images.timmyagentic.si', '*.r2.dev', '*.r2.cloudflarestorage.com'] } = {}) {
     this.base = apiUrl(baseUrl);
     this.token = token;
     this.officialImageToken = token && this.base.href.replace(/\/+$/, '') === DEFAULT_API_URL ? token : undefined;
