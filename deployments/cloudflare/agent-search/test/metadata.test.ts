@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { indexRow, importSQL } from '../src/metadata.js';
+import { indexRow, importSQL, validateStorageKey } from '../src/metadata.js';
 import { indexTerms, matchExpression, keywordPlan } from '../src/terms.js';
 
 const execute = promisify(execFile);
@@ -79,4 +79,12 @@ test('private reviewed text states and aliases survive without turning aliases i
   assert.throws(() => indexRow({ ...input, text_presence: 1, annotation: { meme_id:'cat-1', labels: { has_text:true } } }));
   assert.throws(() => indexRow({ ...input, search_aliases: ['x'.repeat(129)] }));
   assert.throws(() => indexRow({ ...input, search_aliases: [17] }));
+});
+
+test('storage key limits count code points and still reject unsafe short keys', () => {
+  const key = '🐱'.repeat(1024);
+  assert.equal(validateStorageKey(key), key);
+  assert.throws(() => validateStorageKey(key + 'x'));
+  assert.throws(() => validateStorageKey('bad\0key'));
+  assert.throws(() => validateStorageKey('dir/../cat.png'));
 });

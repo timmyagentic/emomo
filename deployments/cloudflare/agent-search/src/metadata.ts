@@ -5,7 +5,8 @@ import { indexTerms } from './terms.js';
 export const ID = /^[a-zA-Z0-9_-]{1,120}$/;
 
 function bounded(value: string, max: number): string {
-  if ([...value].length > max || value.includes('\0')) throw new Error('Metadata field exceeds limits.');
+  // UTF-16 length is an upper bound on code points. Most storage keys fit outright.
+  if ((value.length > max && [...value].length > max) || value.includes('\0')) throw new Error('Metadata field exceeds limits.');
   return value;
 }
 

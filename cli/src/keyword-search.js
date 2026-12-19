@@ -19,26 +19,40 @@ function terms(text, singles) {
 export const indexTerms = text => terms(text, true).join(' ');
 export const tokens = text => [...new Set(terms(text, false))];
 
-export function keywordPlan(query, vocabulary = {}) {
-  const raw = tokens(query);
-  if (!raw.length || raw.length > 64) throw new Error('Use 1–64 short keyword terms.');
+function compileVocabulary(vocabulary) {
   const subjects = { ...REFINED_VOCABULARY.subjects, ...vocabulary.subjects };
   const intents = { ...REFINED_VOCABULARY.intents, ...vocabulary.intents };
   const aliases = { ...intents, ...subjects }, reverse = new Map();
   // Explicit keys win over aliases shared by multiple entries.
-  for (const [key, values] of Object.entries(aliases)) for (const value of values) if (!reverse.has(normalize(value))) reverse.set(normalize(value), key);
+  for (const [key, values] of Object.entries(aliases)) {
+    for (const value of values) {
+      const term = normalize(value);
+      if (!reverse.has(term)) reverse.set(term, key);
+    }
+  }
   for (const key of Object.keys(aliases)) reverse.set(normalize(key), key);
   // Distinct equal-length words cannot both match the same prefix.
   const words = [...reverse.keys()].filter(Boolean).sort((a, b) => b.length - a.length);
+  return { subjects, intents, aliases, reverse, words };
+}
+
+// Only the bundled vocabulary is fixed. Local catalogs can supply mutable overrides.
+const defaults = compileVocabulary({});
+
+export function keywordPlan(query, vocabulary) {
+  const raw = tokens(query);
+  if (!raw.length || raw.length > 64) throw new Error('Use 1–64 short keyword terms.');
+  const { subjects, intents, aliases, reverse, words } = vocabulary === undefined ? defaults : compileVocabulary(vocabulary);
+  const normalized = normalize(query);
   const groups = [];
   const add = word => {
-    if (!word || /^[的了我你他她很地]+$/.test(word) && normalize(query).trim() !== word) return;
+    if (!word || /^[的了我你他她很地]+$/.test(word) && normalized.trim() !== word) return;
     const key = reverse.get(word);
     const alternatives = [...new Set([word, ...(key ? [key, ...aliases[key]] : [])].map(normalize))];
     const expressions = alternatives.map(value => tokens(value).map(token => `"${token}"`).join(' AND ')).filter(Boolean);
     if (expressions.length) groups.push({ key: key ?? word, terms: alternatives, subject: !!key && Object.hasOwn(subjects, key), intent: !!key && Object.hasOwn(intents, key), literal: '(' + tokens(word).map(token => `"${token}"`).join(' AND ') + ')', expression: '(' + expressions.map(expr => '(' + expr + ')').join(' OR ') + ')' });
   };
-  const text = normalize(query).replace(/^(?:(?:请|帮我|给我|我想|想要|找一张|找个|找|来一张|来个))+/, '').replace(/(?:的表情包|的表情|表情包|图片|表情)$/, '').trim() || normalize(query);
+  const text = normalized.replace(/^(?:(?:请|帮我|给我|我想|想要|找一张|找个|找|来一张|来个))+/, '').replace(/(?:的表情包|的表情|表情包|图片|表情)$/, '').trim() || normalized;
   for (const chunk of text.match(/[\p{L}\p{N}]+/gu) ?? []) {
     let pos = 0, unknown = '';
     while (pos < chunk.length) {

@@ -49,25 +49,33 @@ async function body(request: Request): Promise<string> {
   catch { throw new HttpError(400, 'Invalid UTF-8 search body.'); }
 }
 
-function publicMeme(raw: string, base: string) {
-  const meme = fromJson(MemeSchema, JSON.parse(raw));
-  const key = validateStorageKey(meme.storageKey);
+function imageRoot(base: string) {
   const root = new URL(base);
   const local = root.protocol === 'http:' && ['127.0.0.1', 'localhost', '[::1]'].includes(root.hostname);
   if ((!local && root.protocol !== 'https:') || root.username || root.password || root.search || root.hash) throw new Error('Invalid image base.');
-  meme.url = `${root.href.replace(/\/$/, '')}/${key.split('/').map(part => encodeURIComponent(part)).join('/')}`;
+  return root.href.replace(/\/$/, '');
+}
+
+function publicMeme(raw: string, root: string) {
+  const meme = fromJson(MemeSchema, JSON.parse(raw));
+  const key = validateStorageKey(meme.storageKey);
+  meme.url = `${root}/${key.split('/').map(part => encodeURIComponent(part)).join('/')}`;
   return meme;
 }
 
 export async function keywordSearch(request: Request, env: Pick<Env, 'DB' | 'IMAGE_BASE_URL'>): Promise<Response> {
+  return searchContent(await body(request), env);
+}
+
+async function searchContent(content: string, env: Pick<Env, 'DB' | 'IMAGE_BASE_URL'>): Promise<Response> {
   let parsed;
   let hasTopK = false;
   try {
-    const raw: JsonValue = JSON.parse(await body(request));
+    const raw: JsonValue = JSON.parse(content);
     hasTopK = !!raw && typeof raw === 'object' && (Object.hasOwn(raw, 'top_k') || Object.hasOwn(raw, 'topK'));
     parsed = fromJson(SearchRequestSchema, raw);
   }
-  catch (error) { if (error instanceof HttpError) throw error; throw new HttpError(400, 'Invalid search body.'); }
+  catch { throw new HttpError(400, 'Invalid search body.'); }
   const query = parsed.query.trim();
   if (!query || [...query].length > 160 || [...parsed.category].length > 80) throw new HttpError(400, 'Use a query of 1–160 characters and a short category.');
   const topK = hasTopK ? parsed.topK : 8;
@@ -78,8 +86,9 @@ export async function keywordSearch(request: Request, env: Pick<Env, 'DB' | 'IMA
   try { plan = keywordPlan(query); }
   catch { throw new HttpError(400, 'Use 1–64 short keyword terms.'); }
   const rows = await searchRows(env.DB, plan, parsed.category, parsed.textPresence, topK);
+  const root = rows.length ? imageRoot(env.IMAGE_BASE_URL) : '';
   const results = rows.map(row => create(SearchResultSchema, {
-    meme: publicMeme(row.meme_json, env.IMAGE_BASE_URL),
+    meme: publicMeme(row.meme_json, root),
     description: row.description,
     textPresence: row.text_presence,
     // Monotonic normalized BM25 relevance, not a semantic probability.
@@ -88,8 +97,7 @@ export async function keywordSearch(request: Request, env: Pick<Env, 'DB' | 'IMA
   return json(toJson(SearchResponseSchema, create(SearchResponseSchema, { query, profile: 'keyword', results, total: results.length }), JSON_OPTIONS));
 }
 
-async function serve(request: Request, path: string, env: Env): Promise<Response> {
-  if (path === '/agent/v1/search') return keywordSearch(request, env);
+async function serveRead(path: string, env: Env): Promise<Response> {
   if (path === '/agent/v1/categories') {
     const rows = await env.DB.prepare(CATEGORIES).all<{ category: string }>();
     const categories = rows.results.map(row => row.category);
@@ -103,7 +111,7 @@ async function serve(request: Request, path: string, env: Env): Promise<Response
   const id = path.slice('/agent/v1/memes/'.length);
   const row = await env.DB.prepare('SELECT meme_json FROM memes WHERE id=?').bind(id).first<{ meme_json: string }>();
   if (!row) throw new HttpError(404, 'Meme not found.');
-  return json(toJson(GetMemeResponseSchema, create(GetMemeResponseSchema, { meme: publicMeme(row.meme_json, env.IMAGE_BASE_URL) }), JSON_OPTIONS));
+  return json(toJson(GetMemeResponseSchema, create(GetMemeResponseSchema, { meme: publicMeme(row.meme_json, imageRoot(env.IMAGE_BASE_URL)) }), JSON_OPTIONS));
 }
 
 export default {
@@ -137,13 +145,12 @@ export default {
       reservation = await admit(env, op, identity);
       // Query text is not put in cache URLs or logs. Bound before hashing.
       const content = expected === 'POST' ? await body(request) : '';
-      const normalized = expected === 'POST' ? new Request(request.url, { method: 'POST', headers: request.headers, body: content }) : request;
       const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`keyword-groups-v2\n${env.IMAGE_BASE_URL}\n${path}\n${content}`));
       const hash = [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, '0')).join('');
       const key = new Request(`${url.origin}/__emomo-cache/${hash}`);
       const cached = await caches.default.match(key);
       if (cached) return uncached(cached);
-      const response = await serve(normalized, path, env);
+      const response = expected === 'POST' ? await searchContent(content, env) : await serveRead(path, env);
       if (response.ok) ctx.waitUntil(caches.default.put(key, response.clone()).catch(() => { console.warn(JSON.stringify({ event: 'cache_write_failed' })); }));
       return uncached(response);
     } catch (error) {
