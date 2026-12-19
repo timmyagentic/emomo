@@ -265,3 +265,22 @@ test('warm search cache still requires a valid key', async () => {
     assert.equal(denied.headers.get('cache-control'), 'no-store');
   }
 });
+
+test('search decodes UTF-8 once and encodes each result path independently', async () => {
+  const db = await mf.getD1Database('DB');
+  const keys = ['图库/one #1.png', '图库/two ?.png'];
+  await db.batch(keys.map((storage_key, i) => db.prepare(importSQL(indexRow({
+    meme: { id: 'path-' + i, storage_key }, annotation: { meme_id: 'path-' + i, description: 'pathfixture' },
+  })))));
+  const json = await (await request('/agent/v1/search', { query: 'pathfixture' })).json() as { results: { meme: { url: string } }[] };
+  assert.deepEqual(json.results.map(r => r.meme.url), [
+    'https://r2.emomo.net/%E5%9B%BE%E5%BA%93/one%20%231.png',
+    'https://r2.emomo.net/%E5%9B%BE%E5%BA%93/two%20%3F.png',
+  ]);
+  const invalid = await authorizedFetch(mf, 'https://emomo.test/agent/v1/search', {
+    method: 'POST', headers: { 'content-type': 'application/json', 'cf-connecting-ip': '192.0.2.245' },
+    body: Uint8Array.of(0xff),
+  });
+  assert.equal(invalid.status, 400);
+  assert.match(await invalid.text(), /Invalid UTF-8/);
+});

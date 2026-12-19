@@ -29,3 +29,17 @@ test('longest prefixes, equal-length terms and explicit alias keys keep their ma
     { key: '丙丙', terms: ['丙丙', '丁丁'], subject: true, intent: false },
   ]);
 });
+
+test('default keyword plans do not share results or retain custom vocabulary overrides', () => {
+  const baseline = keywordPlan('猫 开心');
+  const custom = { subjects: { 猫: ['小花猫'] } };
+  assert.ok(keywordPlan('猫', custom).groups[0].terms.includes('小花猫'));
+  custom.subjects.猫 = ['白猫'];
+  assert.deepEqual(keywordPlan('猫', custom).groups[0].terms, ['猫', '白猫']);
+  const plan = keywordPlan('猫 开心');
+  plan.groups[0].terms.push('extra');
+  assert.deepEqual(keywordPlan('猫 开心'), baseline);
+  for (const query of ['熊猫头 生气', 'ＣＡＴ', '礼貌拒绝', '找一张乌萨奇的表情包']) {
+    assert.deepEqual(keywordPlan(query), keywordPlan(query, {}));
+  }
+});
