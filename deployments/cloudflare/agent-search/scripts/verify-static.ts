@@ -1,3 +1,4 @@
+import { applyLibraryMigrations } from '../test/library-migrations.js';
 import { authorizedFetch, bindings, admission } from '../test/access-fixture.js';
 // @ts-expect-error Shared dependency-free development environment helper.
 import { developmentEnv } from '../../../../scripts/dev.mjs';
@@ -82,8 +83,7 @@ try {
     ratelimits:{EMOMO_RATE_LIMITER:{namespace_id:'1100',simple:{limit:30,period:60}}},
     outboundService:()=>{calls++;return new MFResponse('External HTTP prohibited',{status:502});}});
   const db=await mf.getD1Database('DB');
-  const schema=await readFile(join(workerRoot,'migrations/0001_text_index.sql'),'utf8');
-  await db.batch(schema.split('-- statement').map(s=>s.trim()).filter(Boolean).map(s=>db.prepare(s)));
+  await applyLibraryMigrations(db);
   for(let start=0;start<rows.length;start+=50) await db.batch(rows.slice(start,start+50).map(row=>db.prepare(importSQL(row))));
   const stored=await db.prepare('SELECT id,text_presence,category FROM memes ORDER BY id').all<{id:string;text_presence:number;category:string}>();
   assert.equal(stored.results.length,rows.length);assert.deepEqual(stored.results.map((r:{id:string})=>r.id).sort(),rows.map(r=>r.id).sort());

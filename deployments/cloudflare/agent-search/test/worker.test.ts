@@ -47,8 +47,7 @@ before(async () => {
   bundleInputs = Object.keys(bundle.metafile!.inputs);
   mf = new Miniflare(options('true'));
   const db = await mf.getD1Database('DB');
-  const schema = await readFile(fileURLToPath(new URL('../migrations/0001_text_index.sql', import.meta.url).href), 'utf8');
-  await db.batch(schema.split('-- statement').map(sql => sql.trim()).filter(Boolean).map(sql => db.prepare(sql)));
+  await applyLibraryMigrations(db);
   const samples: JsonValue[] = [
     { meme: { id: 'cat-1', storage_key: 'cat-1.png', image_info: { width: 1, height: 1, format: 2 }, category: 'reaction' }, annotation: { meme_id: 'cat-1', description: '一只猫咪露出无语嫌弃的表情', ocr_text: '' } },
     { meme: { id: 'boss-1', storage_key: 'boss-1.png', tags: ['boss'], category: 'work' }, annotation: { meme_id: 'boss-1', description: '狗头礼貌微笑', ocr_text: '谢谢老板' } },
@@ -175,8 +174,7 @@ test('actual installed CLI searches local D1, gets real metadata and downloads a
   local = new Miniflare(options('true', origin));
   try {
     const db = await local.getD1Database('DB');
-    const schema = await readFile(fileURLToPath(new URL('../migrations/0001_text_index.sql', import.meta.url).href), 'utf8');
-    await db.batch(schema.split('-- statement').map(sql => sql.trim()).filter(Boolean).map(sql => db.prepare(sql)));
+    await applyLibraryMigrations(db);
     await db.prepare(importSQL(indexRow({ meme: { id, storage_key: imageKey, image_info: { width: 1, height: 1, format: 2 } }, annotation: { meme_id: id, description: '一只猫咪露出无语的表情' } }))).run();
     const cleanEnv = developmentEnv(temporary);
     const packed = JSON.parse((await execute('npm', ['pack', '--ignore-scripts', '--pack-destination', temporary, '--json'], { cwd: cli, env: cleanEnv })).stdout)[0];
