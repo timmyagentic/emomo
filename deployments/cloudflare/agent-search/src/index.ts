@@ -5,14 +5,13 @@ export { PerIpLimiter } from './rate-limit.js';
 import { create, fromJson, toJson, type JsonValue } from '@bufbuild/protobuf';
 import { SearchRequestSchema, SearchResponseSchema, GetMemeResponseSchema, GetCategoriesResponseSchema, GetStatsResponseSchema } from '../gen/emomo/v1/api_pb.js';
 import { MemeSchema, SearchResultSchema } from '../gen/emomo/v1/meme_pb.js';
-import { TextPresence } from '../gen/emomo/v1/types_pb.js';
+import { CATEGORIES, STATS, searchRows } from './queries.js';
 import { ID, validateStorageKey } from './metadata.js';
-import { keywordPlan, subjectFilter } from './terms.js';
+import { keywordPlan } from './terms.js';
 
 const JSON_OPTIONS = { useProtoFieldName: true, enumAsInteger: true, alwaysEmitImplicit: true };
 const MAX_BODY = 8192;
 const CACHE_SECONDS = 60;
-type SearchRow = { meme_json: string; description: string; text_presence: TextPresence; rank: number };
 export class HttpError extends Error {
   constructor(readonly status: number, message: string) { super(message); }
 }
@@ -78,19 +77,8 @@ export async function keywordSearch(request: Request, env: Pick<Env, 'DB' | 'IMA
   let plan: ReturnType<typeof keywordPlan>;
   try { plan = keywordPlan(query); }
   catch { throw new HttpError(400, 'Use 1–64 short keyword terms.'); }
-  const subjects = subjectFilter(plan, "coalesce(json_extract(m.meme_json, '$.tags'), '[]')");
-  const lookup = (expression: string) => env.DB.prepare(`
-    SELECT m.meme_json, m.description, m.text_presence,
-      bm25(meme_fts, 4.0, 1.0, 2.0) AS rank
-    FROM meme_fts JOIN memes m ON m.rowid=meme_fts.rowid
-    WHERE meme_fts MATCH ?
-      AND ((?='' AND m.category<>'object_sticker') OR m.category=?) AND (?=0 OR m.text_presence=?)
-      ${subjects.sql}
-    ORDER BY rank ASC, m.id ASC LIMIT ?
-  `).bind(expression, parsed.category, parsed.category, parsed.textPresence, parsed.textPresence, ...subjects.values, topK).all<SearchRow>();
-  let rows = await lookup(plan.literalExpression);
-  if (!rows.results.length && plan.expression !== plan.literalExpression) rows = await lookup(plan.expression);
-  const results = rows.results.map(row => create(SearchResultSchema, {
+  const rows = await searchRows(env.DB, plan, parsed.category, parsed.textPresence, topK);
+  const results = rows.map(row => create(SearchResultSchema, {
     meme: publicMeme(row.meme_json, env.IMAGE_BASE_URL),
     description: row.description,
     textPresence: row.text_presence,
@@ -103,12 +91,12 @@ export async function keywordSearch(request: Request, env: Pick<Env, 'DB' | 'IMA
 async function serve(request: Request, path: string, env: Env): Promise<Response> {
   if (path === '/agent/v1/search') return keywordSearch(request, env);
   if (path === '/agent/v1/categories') {
-    const rows = await env.DB.prepare("SELECT DISTINCT category FROM memes WHERE category<>'' ORDER BY category LIMIT 100").all<{ category: string }>();
+    const rows = await env.DB.prepare(CATEGORIES).all<{ category: string }>();
     const categories = rows.results.map(row => row.category);
     return json(toJson(GetCategoriesResponseSchema, create(GetCategoriesResponseSchema, { categories, total: categories.length }), JSON_OPTIONS));
   }
   if (path === '/agent/v1/stats') {
-    const stats = await env.DB.prepare("SELECT COUNT(*) AS total, COUNT(DISTINCT NULLIF(category, '')) AS categories FROM memes").first<{ total: number; categories: number }>();
+    const stats = await env.DB.prepare(STATS).first<{ total: number; categories: number }>();
     if (!stats) throw new Error('Missing index stats.');
     return json(toJson(GetStatsResponseSchema, create(GetStatsResponseSchema, { totalMemes: BigInt(stats.total), totalCategories: stats.categories, availableProfiles: ['keyword'] }), JSON_OPTIONS));
   }

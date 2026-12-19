@@ -1,3 +1,4 @@
+import { applyLibraryMigrations } from './library-migrations.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { mkdtemp, readFile, writeFile, rm } from 'node:fs/promises';
@@ -47,8 +48,7 @@ test('local and hosted search agree on every keyword, aliases, subjects, filters
   });
   t.after(() => mf.dispose());
   const db = await mf.getD1Database('DB');
-  const schema = await readFile(fileURLToPath(new URL('../migrations/0001_text_index.sql', import.meta.url).href), 'utf8');
-  await db.batch(schema.split('-- statement').map(s => s.trim()).filter(Boolean).map(s => db.prepare(s)));
+  await applyLibraryMigrations(db);
   await db.batch(samples.map(s => db.prepare(importSQL(indexRow({ meme: { id: 'local-' + s.id, storage_key: s.id + '.png', tags: s.tags, category: s.category || 'usable' }, annotation: { meme_id: 'local-' + s.id, description: s.tags.join('；'), ocr_text: s.text }, text_presence: s.text ? 2 : 1 })))));
   const cases: [string, string?, string[]?][] = [
     ['猫 生气', undefined, ['local-cat']], ['猫愤怒', undefined, ['local-cat']],
