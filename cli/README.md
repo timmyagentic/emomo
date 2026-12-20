@@ -1,6 +1,8 @@
 # Emomo CLI
 
-给 Agent 搜索真实表情、查看详情、获取完整图片。Agent 负责理解语气和看图选择；CLI 与服务端不调用模型。需要 Node.js 22.13+，无运行时 npm 依赖。
+[官网](https://emomo.timmyagentic.si) · [使用文档](https://emomo.timmyagentic.si/docs) · [按 Agent 获取安装提示词](https://emomo.timmyagentic.si/#choose-agent)
+
+给 Agent 搜索真实表情、查看详情、获取完整图片。Agent 负责理解语气和看图选择；CLI 与服务端不调用模型。需要 Node.js 22.13+，无运行时 npm 依赖。云图库对外规模见[官网](https://emomo.timmyagentic.si/#gallery)，当前所选图库总量可通过 `emomo doctor` 查看。
 
 ## 安装一次
 
