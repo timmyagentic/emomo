@@ -2,7 +2,7 @@
 
 # Emomo 0.1.4 stable release
 
-The installation entry point is a copyable prompt linking to https://github.com/timmyagentic/emomo/releases/download/v0.1.4/INSTALL.md. Agents first review the versioned instructions and execute only the scoped install, Skill setup and live verification rather than asking users to paste shell commands.
+The installation entry point is a copyable prompt linking to https://github.com/timmyagentic/emomo/releases/download/v0.1.4/INSTALL.md (or generated per Agent/library from https://emomo.timmyagentic.si/#choose-agent, alongside https://emomo.timmyagentic.si/install.md). Agents first review the versioned instructions and execute only the scoped install, Skill setup and live verification rather than asking users to paste shell commands.
 
 The current product is the Agent CLI + skill and deterministic search service. The official site is https://emomo.timmyagentic.si; API is https://api.timmyagentic.si/agent/v1; original images use https://images.timmyagentic.si. The emomo.net domain-sale site remains independent.
 
@@ -20,16 +20,16 @@ Access control, issuance and operational limits are specified in [ACCESS_CONTROL
 
 ## Production components
 
-- `website/`: static assets on Worker `emomo-official`, custom domain `emomo.timmyagentic.si`.
+- Official website (`emomo.timmyagentic.si`): static assets and `/account` service run on Worker `emomo-official`, maintained and deployed from `personal-hub/sites/emomo` (see [website/README.md](../website/README.md)).
 - `deployments/cloudflare/agent-search/`: Worker `emomo-agent-search`, `api.timmyagentic.si`, dedicated D1 `emomo-agent-index`.
 - R2 `emomo-reviewed-public`: only this release's reviewed static primary images. Keys are collection + SHA-256 + original format. Public access goes through the rate-limited image Worker; see [RATE_LIMIT_ROLLOUT](RATE_LIMIT_ROLLOUT.md). Existing private/legacy buckets are not exposed by the new domain.
-- As of the 2026-10-15 gallery restoration, the public index holds 7,833 primary records: 7,803 reactions and 30 object stickers. The 645 duplicate versions remain in the local library and are excluded from public import. The 709 approved first-batch inputs are fully accounted for: 531 new primary assets, 154 aliases of those assets, and 24 aliases of existing public records. Static first-frame previews are marked in descriptions. Dataset updates do not change the CLI package version. Uncertain OCR is omitted, with visual tags retained. No signed URLs, local paths, source-chat provenance or credentials are published in the search DTOs.
+- The public gallery contains reviewed static reactions and object stickers; its size updates independently of the CLI package version. For the current external display see [emomo.timmyagentic.si](https://emomo.timmyagentic.si/#gallery) (currently displaying 62,001 memes), and check the active library total with `emomo doctor`. Historically, as of the 2026-10-15 gallery restoration, the public index held 7,833 primary records: 7,803 reactions and 30 object stickers, while 645 duplicate versions remained in the local library and were excluded from public import (accounting for the 709 approved first-batch inputs: 531 new primary assets, 154 aliases of those assets, and 24 aliases of existing public records). Static first-frame previews are marked in descriptions. Uncertain OCR is omitted, with visual tags retained. No signed URLs, local paths, source-chat provenance or credentials are published in the search DTOs.
 
 Local SQLite and hosted D1 share `cli/src/keyword-search.js`: keyword groups must all match; literal matches take precedence, with curated aliases used only when no complete literal match exists, and BM25 ranks results with OCR/description/tag weights 4/1/2. Private catalogs may retain their own vocabulary. Existing catalog and production data stay unchanged; local legacy indexes are read through an in-memory index. The API does not support local-only subject/media/intent options. A score is not semantic confidence; Agents must inspect the image and tone. The zero-model claim applies to this dedicated service, not arbitrary custom API endpoints or retained legacy source.
 
 ## Build and deployment
 
-Run CLI `npm run check && npm test`; run Worker `npm ci && npm run check`. The latter directly regenerates canonical DTOs using `protocol/` (no old frontend dependency), checks types, local real-workerd/D1 integration, installed CLI, outbound-request blocking, and deployment dry-run. Website needs no build. Inspect desktop and narrow layouts, installation links, copy feedback, full image rendering, docs and 404.
+Run CLI `npm run check && npm test`; run Worker `npm ci && npm run check`. The latter directly regenerates canonical DTOs using `protocol/` (no old frontend dependency), checks types, local real-workerd/D1 integration, installed CLI, outbound-request blocking, and deployment dry-run. Live website checks and deployment are maintained in `personal-hub/sites/emomo` (see [website/README.md](../website/README.md)), covering desktop and narrow layouts, installation links, copy feedback, full image rendering, docs and 404.
 
 Private snapshot/export/bundles remain outside Git. `static:prepare` verifies hashes, excludes duplicate aliases and animations, suppresses uncertain OCR, and emits objects plus SQL; its `publicReleaseReady=false` is a provenance statement and does not assert redistribution clearance. Public release must have explicit user authorization; do not relabel image rights as cleared. Code MIT does not license image content.
 
