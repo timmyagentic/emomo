@@ -6,7 +6,7 @@
 
 ## 当前正式服务
 
-官网 https://emomo.timmyagentic.si，API https://api.timmyagentic.si/agent/v1，图片 https://images.timmyagentic.si。正式配置已启用，使用独立 D1。公开索引仅包含审核后的静态主图（表情与物件贴图），重复版本不导入，不确定 OCR 不索引；图库规模独立于 CLI 版本更新，对外展示见[官网](https://emomo.timmyagentic.si/#gallery)（当前官网展示 62,001 张表情包），当前所选图库总量可通过 `emomo doctor` 或 `/agent/v1/stats` 查看（2026-10-15 恢复时的历史基线为 7,833 项审核主图：7,803 项表情、30 项物件）。发布流程见 [PUBLIC_RELEASE](../../../docs/PUBLIC_RELEASE.md)。以下旧库导出记录仅作历史参考。
+官网 https://emomo.timmyagentic.si，API https://api.timmyagentic.si/agent/v1，图片 https://images.timmyagentic.si。正式配置已启用，使用独立 D1。公开索引仅包含审核后的静态主图（表情与物件贴图），重复版本不导入，不确定 OCR 不索引；图库规模独立于 CLI 版本更新，2026-12-19 快照记录为 62,001 张云图库素材（与[官网](https://emomo.timmyagentic.si/#gallery)展示一致），当前选中图库总数可通过 `emomo doctor` 或 `/agent/v1/stats` 查询（2026-10-15 恢复时的历史基线为 7,833 项审核主图：7,803 项表情、30 项物件）。发布流程见 [PUBLIC_RELEASE](../../../docs/PUBLIC_RELEASE.md)。以下旧库导出记录仅作历史参考。
 
 ## 检索契约
 

@@ -2,7 +2,7 @@
 
 [官网](https://emomo.timmyagentic.si) · [文档](https://emomo.timmyagentic.si/docs) · [领取密钥](https://emomo.timmyagentic.si/account) · [v0.1.4](https://github.com/timmyagentic/emomo/releases/tag/v0.1.4)
 
-Agent 负责理解语境、语气并看图选择，Emomo（CLI + Skill）提供关键词搜索、详情和完整原图下载，支持云图库和可选的本地图库。云图库包含静态表情和物件贴图，对外规模以[官网](https://emomo.timmyagentic.si/#gallery)展示为准（当前官网展示 62,001 张表情包；实际所选图库总量可通过 `emomo doctor` 查看，图库规模独立于 CLI 版本更新）。物件贴图默认排除，需显式按分类（`--category object_sticker`）查询；静态首帧预览在描述中标注。共享搜索服务仅做确定性文字检索，不调用模型，不需要模型密钥。
+Agent 负责理解语境、语气并看图选择，Emomo（CLI + Skill）提供关键词搜索、详情和完整原图下载，支持云图库和可选的本地图库。云图库包含静态表情和物件贴图，2026-12-19 快照记录为 **62,001 张云图库素材**（与[官网](https://emomo.timmyagentic.si/#gallery)展示一致；图库规模独立于 CLI 版本更新，可通过 `emomo doctor` 查询当前选中图库总数）。物件贴图默认排除，需显式按分类（`--category object_sticker`）查询；静态首帧预览在描述中标注。共享搜索服务仅做确定性文字检索，不调用模型，不需要模型密钥。
 
 ## 聊天演示
 
