@@ -1,4 +1,5 @@
 import { authenticate, admit, AccessError, accessError } from './access.js';
+import { reportProductUsage } from './product-usage.js';
 import { enforceInterval, rateLimited, uncached } from './rate-limit.js';
 import { isTakenDown } from './takedown.js';
 export { PerIpLimiter } from './rate-limit.js';
@@ -42,12 +43,16 @@ export default {
         if (stream) await stream.cancel();
         return error('Image exceeds download size limit.', 413);
       }
-      return uncached(new Response(stream, { headers: {
+      const response = uncached(new Response(stream, { headers: {
         'content-type': TYPES[match[2]],
         'content-length': String(object.size),
         'x-content-type-options': 'nosniff',
         'accept-ranges': 'none',
       } }));
+      if (request.method === 'GET' && response.status === 200) {
+        reportProductUsage(ctx, env.ACCOUNT_STORE, identity, 'download');
+      }
+      return response;
     } catch (caught) {
       if (caught instanceof AccessError) return accessError(caught);
       backendFailed = !!reservation;

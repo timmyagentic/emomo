@@ -34,8 +34,8 @@ Skill 支持 Codex（`--agent codex`）、Claude Code（`--agent claude`）、�
 
 ## 模式
 
-- **云图库（公开服务）**：`https://api.timmyagentic.si/agent/v1`，Worker + D1 FTS5/BM25，原图从 `https://images.timmyagentic.si` 下载。支持 PNG、JPEG、静态 WebP；凭 Emomo 访问密钥只读，可在[账户页](https://emomo.timmyagentic.si/account)用邮箱验证码自助领取（同一账户最多 3 把活跃密钥并共享额度，同一 IP 搜索与下载分别限 1 秒 1 次；配额与保护说明见[访问控制](docs/ACCESS_CONTROL.md)，历史限流上线验收见[限流上线步骤](docs/RATE_LIMIT_ROLLOUT.md)）。关键词组同时匹配，优先匹配原词，无完整原词命中时使用维护的同义词；与本地共用确定性检索规则，不调用云端模型。
-- **本地图库**：离线只读 SQLite，无需登录或访问密钥，不上传图片或文字；支持完整图片、GIF 等动画、额外筛选（`--subject`、`--intent`、`--media`、`--include-objects`）、审核标签和重复版本。缺盘时明确失败，不自动回退云端。可通过 `emomo catalog use` 或单次 `--catalog` / `--api-url` 切换，见 [CLI 文档](cli/README.md)。
+- **云图库（公开服务）**：`https://api.timmyagentic.si/agent/v1`，Worker + D1 FTS5/BM25，原图从 `https://images.timmyagentic.si` 下载。支持 PNG、JPEG、静态 WebP；凭 Emomo 访问密钥只读，可在[账户页](https://emomo.timmyagentic.si/account)用邮箱验证码自助领取（同一账户最多 3 把活跃密钥并共享额度，同一 IP 搜索与下载分别限 1 秒 1 次；配额与保护说明见[访问控制](docs/ACCESS_CONTROL.md)，历史限流上线验收见[限流上线步骤](docs/RATE_LIMIT_ROLLOUT.md)）。关键词组同时匹配，优先匹配原词，无完整原词命中时使用维护的同义词；与本地共用确定性检索规则，不调用云端模型。云服务仅按账户去标识化汇总成功的搜索与原图 `GET` 请求量（不记录查询词、URL、IP、密钥、原图 ID 或运维 ID，与额度计数分离；安装自检中的成功搜索/下载会计入云端请求统计，区别于业务使用意图），详见[隐私说明](docs/PRIVACY.md)。
+- **本地图库**：离线只读 SQLite，无需登录或访问密钥，不上传图片或文字；CLI 不含遥测，仅离线使用不采集任何统计；支持完整图片、GIF 等动画、额外筛选（`--subject`、`--intent`、`--media`、`--include-objects`）、审核标签和重复版本。缺盘时明确失败，不自动回退云端。可通过 `emomo catalog use` 或单次 `--catalog` / `--api-url` 切换，见 [CLI 文档](cli/README.md)。
 
 ## 仓库
 

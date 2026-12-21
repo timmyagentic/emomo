@@ -18,6 +18,7 @@
 - 下载 Worker 流式读取 R2，保留 URL、完整字节与 SHA-256；仅允许审核目录的静态图片，不支持 Range。官网展示用示例图作为站内静态资源独立托管（见 [官网维护入口](../../../website/README.md)），不绕过下载 Worker 暴露 R2 桶。
 - 搜索与下载限流已于 2026-10-11 上线并完成公网验收：R2 公开自定义域名已移除，r2.dev 已关闭，图片域名由下载 Worker 接管。部署版本及验收见 [限流运行说明](../../../docs/RATE_LIMIT_ROLLOUT.md)。
 - 原图由 CLI 经独立下载 Worker 流式读取；搜索 Worker 不读取或代理图片。图片基地址由运维配置，key 逐段编码；离线输入拒绝公开/签名 URL。共享缓存只在密钥鉴权和配额准入之后读取。密钥发放、撤销、累计配额及熔断见 [访问控制](../../../docs/ACCESS_CONTROL.md)。
+- 产品使用量上报与额度计数独立：搜索 Worker（仅 `POST /agent/v1/search` 真正 HTTP 200，含缓存命中与空结果，每请求一次）和下载 Worker（仅正式原图 `GET` HTTP 200，排除 `HEAD`、其他方法/路由、限流与错误，只表示已服务原图请求而非客户端已落盘）复用现有 `ACCOUNT_STORE` DO binding，通过 `ctx.waitUntil` 有界隔离发起纯内部 DO RPC `recordProductUsage`（自助账户汇总至 `user/<webAccountId>`，不传 `operator`；运维密钥统一汇总至 `analytics/operator/v1` 并标记 `operator: true`，不传运维 ID）。不上报查询内容、URL、IP、密钥、原图 ID 等隐私字段，不发起外网请求，不读取图片流，不自动重试，且兼容接收端未升级或异常而不阻断响应与准入释放。正式部署前需先上线接收端（`emomo-official` 的 `Account` DO）。详见 [隐私说明](../../../docs/PRIVACY.md)。
 
 ## D1 读取与升级
 
