@@ -1,5 +1,6 @@
 import { authenticate, admit, AccessError, accessError } from './access.js';
 export { Admission } from './access.js';
+import { reportProductUsage } from './product-usage.js';
 import { enforceInterval, uncached } from './rate-limit.js';
 export { PerIpLimiter } from './rate-limit.js';
 import { create, fromJson, toJson, type JsonValue } from '@bufbuild/protobuf';
@@ -149,10 +150,16 @@ export default {
       const hash = [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, '0')).join('');
       const key = new Request(`${url.origin}/__emomo-cache/${hash}`);
       const cached = await caches.default.match(key);
-      if (cached) return uncached(cached);
+      if (cached) {
+        const out = uncached(cached);
+        if (op === 'search' && out.status === 200) reportProductUsage(ctx, env.ACCOUNT_STORE, identity, 'search');
+        return out;
+      }
       const response = expected === 'POST' ? await searchContent(content, env) : await serveRead(path, env);
       if (response.ok) ctx.waitUntil(caches.default.put(key, response.clone()).catch(() => { console.warn(JSON.stringify({ event: 'cache_write_failed' })); }));
-      return uncached(response);
+      const out = uncached(response);
+      if (op === 'search' && out.status === 200) reportProductUsage(ctx, env.ACCOUNT_STORE, identity, 'search');
+      return out;
     } catch (error) {
       if (error instanceof AccessError) return accessError(error);
       if (error instanceof HttpError) return json({ error: error.message }, error.status);

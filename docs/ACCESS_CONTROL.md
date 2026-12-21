@@ -14,7 +14,7 @@ The Worker verifies SHA-256 against its secret key registry, checks revocation/e
 | Read: detail, categories, stats combined | 600 | 2,000 |
 | Image GET or HEAD | 120 | 500 |
 
-Counters are serialized and persisted independent of source IP or Worker isolate. Operator keys are counted per key/operation; all self-service keys belonging to one account share the same account/operation counter. Cached responses count. Failed requests after admission count; there is no refund. A CLI download resolves detail first, consuming one read and one image admission. Key policy overrides support smaller canary/test quotas. Reissuing a key uses a new ID; do not reuse IDs, which also identify counters.
+Counters are serialized and persisted independent of source IP or Worker isolate. Operator keys are counted per key/operation; all self-service keys belonging to one account share the same account/operation counter. Cached responses count. Failed requests after admission count; there is no refund. A CLI download resolves detail first, consuming one read and one image admission. Key policy overrides support smaller canary/test quotas. Reissuing a key uses a new ID; do not reuse IDs, which also identify counters. These rate-limit/quota counters are strictly for admission control and are separate from de-identified cloud product usage aggregation; see [PRIVACY](PRIVACY.md).
 
 Global limits use separate Durable Objects per operation:
 
