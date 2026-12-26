@@ -2,10 +2,9 @@
   <a href="https://emomo.timmyagentic.si/"><img src="docs/media/emomo.jpg" width="100%" alt="Emomo"></a>
 </p>
 
-<h1 align="center">中文表情包检索工具</h1>
-
 <p align="center">
-  Emomo 提供 CLI 和 Skill，供 AI Agent 搜索云端或本地图库、查询图片详情并下载原图。
+  为 AI Agent 提供中文表情包搜索 CLI 和 Skill。<br>
+  支持云端搜索、本地离线检索、图片详情查询和原图下载。
 </p>
 
 <p align="center">
