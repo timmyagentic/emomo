@@ -2,7 +2,7 @@
   <a href="https://emomo.timmyagentic.si/"><img src="docs/media/emomo.jpg" width="100%" alt="Emomo"></a>
 </p>
 
-<h1 align="center">Find a fitting meme</h1>
+<h1 align="center">Say it with a meme</h1>
 
 <p align="center">
   Your agent reads the chat. Emomo finds Chinese memes online or on disk and downloads the originals.
@@ -24,15 +24,41 @@
 
 ## “Just passed my thesis defense!!”
 
-A clapping cat or confetti? Give your agent a screenshot of the chat. It tries a few Chinese search terms, looks at the images and picks a cat in a graduation cap. Even the sign it holds says 过 (“passed”).
+A friend texts you the news. You scroll through your saved reactions and come up empty. Give your agent the message and ask a question.
+
+> Can you find a meme I could send her?
+
+### What would you search for?
+
+Your agent tries `鼓掌 猫` (clapping cat), `猫 过` (cat, passed) and `礼花` (confetti). Emomo only needs the keywords to search the catalog.
 
 <p align="center">
-  <a href="https://emomo.timmyagentic.si/demo/emomo-v10.mp4"><img src="docs/media/emomo-v10.gif" width="800" alt="The agent suggests three reactions, selects the graduate cat and downloads the original. The user sends it in WeChat."></a>
+  <a href="https://emomo.timmyagentic.si/#gallery"><img src="docs/media/gallery.jpg" width="100%" alt="A glimpse of 62,001 images including reactions and object stickers"></a>
+</p>
+
+### Which one would you send?
+
+<p align="center">
+  <a href="https://emomo.timmyagentic.si/story/applause.jpg"><img src="https://emomo.timmyagentic.si/story/applause.jpg" width="30%" alt="Clapping cat"></a>
+  <a href="https://emomo.timmyagentic.si/story/graduate.webp"><img src="https://emomo.timmyagentic.si/story/graduate.webp" width="30%" alt="Graduate cat holding the sign for passed"></a>
+  <a href="https://emomo.timmyagentic.si/story/celebrate.webp"><img src="https://emomo.timmyagentic.si/story/celebrate.webp" width="30%" alt="Confetti"></a>
+</p>
+
+<p align="center"><a href="https://emomo.timmyagentic.si/story/applause.jpg">Applause</a> · <a href="https://emomo.timmyagentic.si/story/graduate.webp">Graduation</a> · <a href="https://emomo.timmyagentic.si/story/celebrate.webp">Confetti</a></p>
+
+Your agent picks the second one. The graduation cap fits the occasion, and the sign says 过, the very word your friend used for “passed.”
+
+> The second one, please. Send me the original.
+
+[Grab the original 1080 × 1080 WebP](https://emomo.timmyagentic.si/story/graduate.webp) and switch back to WeChat to send it yourself.
+
+<p align="center">
+  <a href="https://emomo.timmyagentic.si/demo/emomo-v10.mp4"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/emomo-v9.gif"><img src="docs/media/emomo-v10.gif" width="800" alt="The agent suggests three reactions, selects the graduate cat and downloads the original. The user sends it in WeChat."></picture></a>
 </p>
 
 <p align="center">
   <a href="https://emomo.timmyagentic.si/demo/emomo-v10.mp4">Watch in Chinese</a> ·
-  <a href="https://emomo.timmyagentic.si/story/graduate.webp">Open the original ↗</a>
+  <a href="https://emomo.timmyagentic.si/demo/emomo-v9.mp4">Dark intro</a>
 </p>
 
 **[Try the three-image demo](docs/try-local.md)** in a temporary directory. Search for `猫 过` (“cat” and “passed”) to get the 1080 × 1080 WebP. No account or changes to your default catalog required.
