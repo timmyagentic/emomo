@@ -2,7 +2,7 @@
   <a href="https://emomo.timmyagentic.si/"><img src="docs/media/emomo.jpg" width="100%" alt="Emomo"></a>
 </p>
 
-<h1 align="center">让 Agent 挑表情包</h1>
+<h1 align="center">这种时候，回张图</h1>
 
 <p align="center">
   Agent 读懂语气，Emomo 从云端或本地图库找表情包，下载原图。
@@ -24,15 +24,41 @@
 
 ## “刚答辩完，过了！！”
 
-回一张鼓掌的猫，还是放个礼花？把聊天截图交给 Agent，它挑了只戴学士帽的猫，手里还举着一个“过”字。
+朋友刚发来这条消息。你想回张图，翻了两屏收藏，还是没找到合适的。把消息交给 Agent，问它一句。
+
+> 帮我找张表情包回她。
+
+### 这种时候，搜什么？
+
+答辩通过了，当然要庆祝。Agent 试了三组词，`鼓掌 猫`、`猫 过`、`礼花`。Emomo 用这些词去图库里找，不需要把聊天截图交给搜索服务。
 
 <p align="center">
-  <a href="https://emomo.timmyagentic.si/demo/emomo-v10.mp4"><img src="docs/media/emomo-v10.gif" width="800" alt="聊天截图交给 Agent 后，它给出三张候选，选中学士帽猫，下载原图，再由用户发回微信。"></a>
+  <a href="https://emomo.timmyagentic.si/#gallery"><img src="docs/media/gallery.jpg" width="100%" alt="官网图库一览，62,001 张素材，含静态表情和物件贴图"></a>
+</p>
+
+### 三张都能回，你会选哪张？
+
+<p align="center">
+  <a href="https://emomo.timmyagentic.si/story/applause.jpg"><img src="https://emomo.timmyagentic.si/story/applause.jpg" width="30%" alt="鼓掌猫"></a>
+  <a href="https://emomo.timmyagentic.si/story/graduate.webp"><img src="https://emomo.timmyagentic.si/story/graduate.webp" width="30%" alt="举着过字的学士帽猫"></a>
+  <a href="https://emomo.timmyagentic.si/story/celebrate.webp"><img src="https://emomo.timmyagentic.si/story/celebrate.webp" width="30%" alt="礼花"></a>
+</p>
+
+<p align="center"><a href="https://emomo.timmyagentic.si/story/applause.jpg">鼓掌猫</a>　·　<a href="https://emomo.timmyagentic.si/story/graduate.webp">学士帽猫</a>　·　<a href="https://emomo.timmyagentic.si/story/celebrate.webp">礼花</a></p>
+
+Agent 选了第二张。学士帽对上了答辩，猫手里举的字又刚好是她说的那个「过」。
+
+> 就第二张，给我原图。
+
+[拿到 1080 × 1080 的原图](https://emomo.timmyagentic.si/story/graduate.webp)，你切回微信，把它发给朋友。
+
+<p align="center">
+  <a href="https://emomo.timmyagentic.si/demo/emomo-v10.mp4"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/emomo-v9.gif"><img src="docs/media/emomo-v10.gif" width="800" alt="聊天截图交给 Agent 后，它给出三张候选，选中学士帽猫，下载原图，再由用户发回微信。"></picture></a>
 </p>
 
 <p align="center">
   <a href="https://emomo.timmyagentic.si/demo/emomo-v10.mp4">看高清有声版</a> ·
-  <a href="https://emomo.timmyagentic.si/story/graduate.webp">打开这张原图 ↗</a>
+  <a href="https://emomo.timmyagentic.si/demo/emomo-v9.mp4">深色片头版</a>
 </p>
 
 **想自己试一次？** [用这三张图跑一遍](docs/try-local.md)。在临时目录里搜 `猫 过`，就能把学士帽猫导出成 1080 × 1080 的 WebP。无需密钥，不改现有图库。
