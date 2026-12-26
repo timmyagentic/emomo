@@ -2,10 +2,9 @@
   <a href="https://emomo.timmyagentic.si/"><img src="docs/media/emomo.jpg" width="100%" alt="Emomo"></a>
 </p>
 
-<h1 align="center">Chinese meme search</h1>
-
 <p align="center">
-  Emomo gives AI agents a CLI and Skill to search hosted or offline catalogs, inspect matches and download originals.
+  A CLI and Skill for AI agents to find Chinese memes.<br>
+  Search online or offline, inspect image details and download original files.
 </p>
 
 <p align="center">
