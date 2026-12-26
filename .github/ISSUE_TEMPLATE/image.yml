@@ -1,0 +1,23 @@
+name: 图片问题与下架申请 · Image review
+description: 按公开图片 ID 反馈标注错误、图片问题或权利请求 · Request review by public ID
+title: "[Image] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        这里只需要公开图片 ID 和简要说明。请勿上传原图、私人对话、个人证件或联系方式。
+        This issue is public. Omit the image, chat logs, identity documents and contact information.
+  - type: input
+    id: image
+    attributes:
+      label: 公开图片 ID / Public image ID
+      description: 从云端搜索结果的 data.results 中复制对应的 id。Copy the hosted result's id.
+    validations:
+      required: true
+  - type: textarea
+    id: request
+    attributes:
+      label: 希望如何处理 / Requested action
+      placeholder: 更正标注或申请下架 / Correct the description or request removal
+    validations:
+      required: true

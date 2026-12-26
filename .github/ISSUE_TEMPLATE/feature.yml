@@ -1,0 +1,18 @@
+name: 功能建议 · Feature request
+description: 描述找图或接入时遇到的困难 · Suggest an improvement
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: workflow
+    attributes:
+      label: 你想做什么？ / What are you trying to do?
+      description: 请用可公开的例子说明场景和遇到的困难。Use a public example without private chat content.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: 期待的结果 / Desired result
+    validations:
+      required: true

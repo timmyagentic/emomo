@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 安装与使用 · Setup guide
+    url: https://emomo.timmyagentic.si/docs
+    about: 选择 Agent、配置云图库或使用本地图库。
