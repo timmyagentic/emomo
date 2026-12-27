@@ -2,6 +2,12 @@
 
 This is the emomo monorepo with an Agent CLI and the retained backend/web projects. This file captures repo-wide conventions; subproject-specific details live in each directory.
 
+## Product knowledge (Tingjun Workspace only)
+
+- Before working on positioning, feature or UX decisions, or public messaging, read `design/products/emomo/PRODUCT.md` at the Workspace root. Skip this section if the file is absent. Keep the file local to the Workspace.
+- When the user confirms, revises or rules out a lasting product choice, proactively update the file within the current write scope. Leave it untouched during read-only work or preliminary discussion. Check for missed decisions before delivery.
+- Fold corrections and their stated reasons into existing guidance. Replace outdated decisions and distinguish agreed goals from verified behavior. Omit tentative ideas, one-off requests, temporary permissions and sensitive data.
+
 ## Subproject Map
 
 - [cli/AGENTS.md](cli/AGENTS.md) — Agent CLI + 搜索 skill
