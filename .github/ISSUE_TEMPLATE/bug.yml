@@ -25,7 +25,7 @@ body:
     attributes:
       label: 运行环境 / Environment
       description: 操作系统、Agent、Node.js 和 Emomo 版本，网页问题请写浏览器版本。
-      placeholder: macOS, Codex, Node.js 22, Emomo 0.1.4
+      placeholder: macOS, Codex, Node.js 22, Emomo 0.1.5
   - type: textarea
     id: steps
     attributes:
