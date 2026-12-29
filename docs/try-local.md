@@ -2,7 +2,7 @@
 
 [Emomo](../README.md) · [English README](../README.en.md) · [CLI 文档](../cli/README.md)
 
-这段命令把 [0.1.4 发布包](https://github.com/timmyagentic/emomo/releases/tag/v0.1.4)和官网的[鼓掌猫](https://emomo.timmyagentic.si/story/applause.jpg)、[学士帽猫](https://emomo.timmyagentic.si/story/graduate.webp)、[礼花](https://emomo.timmyagentic.si/story/celebrate.webp)下载到新的临时目录。校验文件后，它用三张图建一个本地图库，再离线搜索、查看详情、导出原图。无需账号或密钥，不改全局安装和默认图库。示例标签仅用于复现这次检索。
+这段命令把 [0.1.5 发布包](https://github.com/timmyagentic/emomo/releases/tag/v0.1.5)和官网的[鼓掌猫](https://emomo.timmyagentic.si/story/applause.jpg)、[学士帽猫](https://emomo.timmyagentic.si/story/graduate.webp)、[礼花](https://emomo.timmyagentic.si/story/celebrate.webp)下载到新的临时目录。校验文件后，它用三张图建一个本地图库，再离线搜索、查看详情、导出原图。无需账号或密钥，不改全局安装和默认图库。示例标签仅用于复现这次检索。
 
 **Try it without an account.** This example downloads the verified CLI archive and three public demo images into a temporary directory. It builds a local catalog and searches for the cat holding 过 (“passed”). Search and export run offline. Your global install and selected catalog stay unchanged.
 
@@ -17,10 +17,10 @@ Requires Node.js 22.13+, npm, curl and shasum. Paste the whole block into Bash o
   set -eu
   work=$(mktemp -d)
   cd "$work"
-  archive=timmyagentic-emomo-cli-0.1.4.tgz
-  release=https://github.com/timmyagentic/emomo/releases/download/v0.1.4
+  archive=timmyagentic-emomo-cli-0.1.5.tgz
+  release=https://github.com/timmyagentic/emomo/releases/download/v0.1.5
   curl -fsSL "$release/$archive" -o "$archive"
-  echo "ca64679f0e2acaa7e64c5ef8e95002d7fc3a682b11bc1ed0d5350f3559bfca47  $archive" | shasum -a 256 -c -
+  echo "bb3b27bbbddb4ade56bc35ec98fcc8d9e2487895ebce4a9fb66751b798021ca2  $archive" | shasum -a 256 -c -
   npm install --prefix . --ignore-scripts --no-audit --no-fund "./$archive"
   export PATH="$PWD/node_modules/.bin:$PATH"
 
@@ -68,4 +68,4 @@ JS
 
 Open the WebP in the printed directory. Try `猫` (“cat”) to see both cats. The final two commands explicitly select the graduate. You can remove the temporary directory after the demo.
 
-[图片权利说明 / Image rights](../README.en.md#image-rights) · [发布校验值 / Checksums](https://github.com/timmyagentic/emomo/releases/download/v0.1.4/SHA256SUMS.txt)
+[图片权利说明 / Image rights](../README.en.md#image-rights) · [发布校验值 / Checksums](https://github.com/timmyagentic/emomo/releases/download/v0.1.5/SHA256SUMS.txt)
